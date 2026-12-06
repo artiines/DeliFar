@@ -51,8 +51,8 @@ class SyncWorker(
                 if (prefs.notifFailedUpload) {
                     ReminderScheduler.postNotification(
                         context = applicationContext,
-                        title = "DeliFar Sync Access Issue",
-                        body = "Cloud sync was denied or backend services are not configured yet. Open Settings to check status.",
+                        title = applicationContext.getString(com.delifar.app.R.string.sync_notif_access_title),
+                        body = applicationContext.getString(com.delifar.app.R.string.sync_notif_access_body),
                         notificationId = 90042
                     )
                 }
@@ -64,8 +64,8 @@ class SyncWorker(
                 if (prefs.notifFailedUpload && runAttemptCount >= 2) {
                     ReminderScheduler.postNotification(
                         context = applicationContext,
-                        title = "DeliFar Upload Retry Needed",
-                        body = "Some invoices or updates could not upload yet. Open DeliFar to review or retry.",
+                        title = applicationContext.getString(com.delifar.app.R.string.sync_notif_retry_title),
+                        body = applicationContext.getString(com.delifar.app.R.string.sync_notif_retry_body),
                         notificationId = 90042
                     )
                 }

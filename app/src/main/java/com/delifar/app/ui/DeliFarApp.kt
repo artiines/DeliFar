@@ -1,6 +1,7 @@
 package com.delifar.app.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -10,9 +11,17 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Store
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -21,9 +30,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -39,8 +52,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.delifar.app.domain.BusinessRules
 import com.delifar.app.domain.RolePermissions
+import com.delifar.app.ui.components.DeliFarSyncAlertStrip
+import com.delifar.app.ui.components.DeliFarTopBarSyncPill
 import com.delifar.app.ui.components.ProvideAppLocale
-import com.delifar.app.ui.components.SyncStatusBanner
+import com.delifar.app.ui.components.SyncDiagnosticsSheet
 import com.delifar.app.ui.components.lStr
 import com.delifar.app.ui.screens.AccountAndCompanyScreen
 import com.delifar.app.ui.screens.HomeScreen
@@ -57,6 +72,7 @@ import com.delifar.app.ui.screens.StoreEditorScreen
 import com.delifar.app.ui.screens.StoresScreen
 import com.delifar.app.ui.screens.TeamManagementScreen
 import com.delifar.app.ui.theme.DeliFarTheme
+import com.delifar.app.ui.theme.DeliFarThemeTokens
 
 private object Routes {
     const val HOME = "home"
@@ -78,7 +94,8 @@ private object Routes {
 private data class BottomTab(
     val route: String,
     val labelRes: Int,
-    val icon: ImageVector
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector
 )
 
 @Composable
@@ -97,6 +114,7 @@ fun DeliFarApp(viewModel: DeliFarViewModel = viewModel()) {
 
     val zoneId = remember(prefs.companyTimezone) { BusinessRules.resolveZone(prefs.companyTimezone) }
     val canManage = remember(prefs.activeUserRole) { RolePermissions.canManageStoresAndJobs(prefs.activeUserRole) }
+    var showSyncSheet by remember { mutableStateOf(false) }
 
     // Role-scoped data visibility (Drivers see assigned deliveries/pickups & their invoices)
     val jobRows = remember(allJobRows, prefs.activeCompanyId, prefs.activeUserRole, prefs.activeUserUid) {
@@ -138,11 +156,11 @@ fun DeliFarApp(viewModel: DeliFarViewModel = viewModel()) {
 
     val bottomTabs = remember {
         listOf(
-            BottomTab(Routes.HOME, R.string.tab_home, Icons.Default.Home),
-            BottomTab(Routes.MAP, R.string.tab_map, Icons.Default.Map),
-            BottomTab(Routes.SCHEDULE, R.string.tab_schedule, Icons.Default.CalendarMonth),
-            BottomTab(Routes.INVOICES, R.string.tab_invoices, Icons.Default.Description),
-            BottomTab(Routes.STORES, R.string.tab_stores, Icons.Default.Store)
+            BottomTab(Routes.HOME, R.string.tab_home, Icons.Filled.Home, Icons.Outlined.Home),
+            BottomTab(Routes.MAP, R.string.tab_map, Icons.Filled.Map, Icons.Outlined.Map),
+            BottomTab(Routes.SCHEDULE, R.string.tab_schedule, Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
+            BottomTab(Routes.INVOICES, R.string.tab_invoices, Icons.Filled.Description, Icons.Outlined.Description),
+            BottomTab(Routes.STORES, R.string.tab_stores, Icons.Filled.Store, Icons.Outlined.Store)
         )
     }
     val showBottomBar = currentRoute in setOf(
@@ -153,60 +171,98 @@ fun DeliFarApp(viewModel: DeliFarViewModel = viewModel()) {
         Routes.STORES
     )
 
+    val topBarSyncAction: @Composable () -> Unit = {
+        DeliFarTopBarSyncPill(
+            status = resolvedSyncStatus,
+            pendingCount = pendingSyncCount,
+            failedCount = failedSyncCount,
+            onClick = { showSyncSheet = true }
+        )
+    }
+
     DeliFarTheme {
         ProvideAppLocale(languageCode = prefs.language) {
+            val sem = DeliFarThemeTokens.colors
             Scaffold(
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 snackbarHost = { SnackbarHost(snackbarHostState) },
-                topBar = {
-                    Column(modifier = Modifier.statusBarsPadding()) {
-                        SyncStatusBanner(
-                            status = resolvedSyncStatus,
-                            syncState = syncState,
-                            pendingCount = pendingSyncCount,
-                            failedCount = failedSyncCount,
-                            companyName = company?.name,
-                            lastSyncedAt = prefs.lastSyncedAt,
-                            zoneId = zoneId,
-                            onTapSync = { viewModel.triggerSyncNow() },
-                            onTapOpenAccount = { navController.navigate(Routes.ACCOUNT) }
-                        )
-                    }
-                },
                 bottomBar = {
                     if (showBottomBar) {
-                        NavigationBar {
-                            bottomTabs.forEach { tab ->
-                                val selected = currentRoute == tab.route
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = {
-                                        navController.navigate(tab.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
+                        Column {
+                            HorizontalDivider(color = sem.hairline)
+                            NavigationBar(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                tonalElevation = 0.dp
+                            ) {
+                                bottomTabs.forEach { tab ->
+                                    val selected = currentRoute == tab.route
+                                    NavigationBarItem(
+                                        selected = selected,
+                                        onClick = {
+                                            navController.navigate(tab.route) {
+                                                popUpTo(navController.graph.findStartDestination().id) {
+                                                    saveState = true
+                                                }
+                                                launchSingleTop = true
+                                                restoreState = true
                                             }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
-                                    icon = { Icon(tab.icon, contentDescription = lStr(tab.labelRes)) },
-                                    label = { Text(lStr(tab.labelRes), maxLines = 1) }
-                                )
+                                        },
+                                        icon = {
+                                            Icon(
+                                                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                                contentDescription = lStr(tab.labelRes)
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = lStr(tab.labelRes),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    )
+                                }
                             }
                         }
                     }
                 }
             ) { innerPadding ->
-                NavHost(
-                    navController = navController,
-                    startDestination = Routes.HOME,
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
+                    if (showBottomBar) {
+                        DeliFarSyncAlertStrip(
+                            status = resolvedSyncStatus,
+                            syncState = syncState,
+                            pendingCount = pendingSyncCount,
+                            failedCount = failedSyncCount,
+                            onTapSync = { viewModel.triggerSyncNow() },
+                            onTapOpenAccount = { navController.navigate(Routes.ACCOUNT) },
+                            onOpenDetails = { showSyncSheet = true },
+                            modifier = Modifier.statusBarsPadding()
+                        )
+                    }
+                    NavHost(
+                        navController = navController,
+                        startDestination = Routes.HOME,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                    ) {
                     composable(Routes.HOME) {
                         HomeScreen(
                             stores = stores,
                             jobRows = jobRows,
+                            invoices = visibleInvoices,
                             latestDraft = latestDraft,
                             zoneId = zoneId,
                             userRole = prefs.activeUserRole,
@@ -214,9 +270,12 @@ fun DeliFarApp(viewModel: DeliFarViewModel = viewModel()) {
                             hasAccount = prefs.activeUserUid.isNotBlank(),
                             onboardingDismissed = prefs.onboardingDismissed,
                             offlineCompaniesToClaimCount = if (FirebaseServices.isAuthenticated) offlineOwnedCompanies.size else 0,
+                            topBarSyncAction = topBarSyncAction,
                             onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                             onOpenAccount = { navController.navigate(Routes.ACCOUNT) },
                             onOpenTeam = { navController.navigate(Routes.TEAM) },
+                            onOpenSchedule = { navController.navigate(Routes.SCHEDULE) },
+                            onOpenInvoices = { navController.navigate(Routes.INVOICES) },
                             onNewJob = { navController.navigate(Routes.JOB_EDITOR) },
                             onResumeDraft = { draft ->
                                 navController.navigate("${Routes.JOB_EDITOR}?draftId=${draft.jobId}")
@@ -250,6 +309,7 @@ fun DeliFarApp(viewModel: DeliFarViewModel = viewModel()) {
                             zoneId = zoneId,
                             userRole = prefs.activeUserRole,
                             viewModel = viewModel,
+                            topBarSyncAction = topBarSyncAction,
                             onOpenStore = { storeId -> navController.navigate("${Routes.STORE_DETAIL}/$storeId") },
                             onOpenJob = { jobId -> navController.navigate("${Routes.JOB_DETAIL}/$jobId") },
                             onNewJobForStore = { storeId ->
@@ -266,6 +326,7 @@ fun DeliFarApp(viewModel: DeliFarViewModel = viewModel()) {
                             zoneId = zoneId,
                             userRole = prefs.activeUserRole,
                             canManage = canManage,
+                            topBarSyncAction = topBarSyncAction,
                             onOpenJob = { jobId -> navController.navigate("${Routes.JOB_DETAIL}/$jobId") },
                             onNewJob = { navController.navigate(Routes.JOB_EDITOR) },
                             onQuickStartJob = { jobId -> viewModel.quickStartJob(jobId) },
@@ -281,6 +342,7 @@ fun DeliFarApp(viewModel: DeliFarViewModel = viewModel()) {
                         InvoicesScreen(
                             invoices = visibleInvoices,
                             viewModel = viewModel,
+                            topBarSyncAction = topBarSyncAction,
                             onAddInvoice = { navController.navigate(Routes.INVOICE_CAPTURE) },
                             onSignInvoice = { invoiceId ->
                                 navController.navigate("${Routes.SIGNATURE_CAPTURE}/$invoiceId")
@@ -294,6 +356,7 @@ fun DeliFarApp(viewModel: DeliFarViewModel = viewModel()) {
                             jobRows = jobRows,
                             zoneId = zoneId,
                             canManage = canManage,
+                            topBarSyncAction = topBarSyncAction,
                             onAddStore = { navController.navigate(Routes.STORE_EDITOR) },
                             onOpenStore = { storeId -> navController.navigate("${Routes.STORE_DETAIL}/$storeId") }
                         )
@@ -448,6 +511,22 @@ fun DeliFarApp(viewModel: DeliFarViewModel = viewModel()) {
                             onSignedComplete = { navController.popBackStack() }
                         )
                     }
+                }
+                }
+                if (showSyncSheet) {
+                    SyncDiagnosticsSheet(
+                        status = resolvedSyncStatus,
+                        syncState = syncState,
+                        pendingCount = pendingSyncCount,
+                        failedCount = failedSyncCount,
+                        companyName = company?.name,
+                        lastSyncedAt = prefs.lastSyncedAt,
+                        zoneId = zoneId,
+                        onDismiss = { showSyncSheet = false },
+                        onTapSync = { viewModel.triggerSyncNow() },
+                        onOpenAccount = { navController.navigate(Routes.ACCOUNT) },
+                        onOpenSettings = { navController.navigate(Routes.SETTINGS) }
+                    )
                 }
             }
         }

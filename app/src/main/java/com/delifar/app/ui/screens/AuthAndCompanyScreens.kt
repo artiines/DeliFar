@@ -229,11 +229,15 @@ fun AccountAndCompanyScreen(
                         Text(
                             text = when {
                                 !FirebaseServices.isConfigured ->
-                                    "Offline Mode: Firebase config (google-services.json) is not bundled in this build. All data is stored safely on this device."
+                                    lStr(R.string.firebase_not_bundled_desc)
                                 !FirebaseServices.isAuthenticated ->
-                                    "Firebase is configured (${FirebaseServices.appCheckProviderName}), but you are not signed in. Sign in below to sync with the cloud."
+                                    lStr(R.string.firebase_not_signed_in_desc, FirebaseServices.appCheckProviderName)
                                 else ->
-                                    "Signed in as ${FirebaseServices.currentAuthEmail ?: prefs.activeUserEmail} • App Check: ${FirebaseServices.appCheckProviderName}"
+                                    lStr(
+                                        R.string.firebase_signed_in_desc,
+                                        FirebaseServices.currentAuthEmail ?: prefs.activeUserEmail,
+                                        FirebaseServices.appCheckProviderName
+                                    )
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

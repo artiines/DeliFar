@@ -481,4 +481,41 @@
     <string name="vm_restore_failed">Վերականգնման սխալ՝ %1$s</string>
     <string name="vm_backup_merged">Պահուստային պատճենը հաջողությամբ միավորվեց։</string>
     <string name="vm_import_rejected">Ներմուծումը մերժվեց՝ %1$s</string>
+
+    <!-- Phase 1 Design System, Sync Pill & Role Dashboards -->
+    <string name="sync_pill_synced">Համաժ.</string>
+    <string name="sync_pill_offline">Օֆլայն</string>
+    <string name="sync_pill_syncing">Համաժ…</string>
+    <string name="sync_pill_connecting">Միացում</string>
+    <string name="sync_pill_pending">Սպասող՝ %1$d</string>
+    <string name="sync_pill_failed">Սխալ՝ %1$d</string>
+    <string name="sync_pill_auth">Մուտք</string>
+    <string name="sync_pill_denied">Մուտքի խնդիր</string>
+    <string name="sync_sheet_offline_desc">Փոփոխությունները ապահով պահվում են սարքում և ավտոմատ կհամաժամեցվեն կապի դեպքում։</string>
+    <string name="sync_sheet_auth_desc">Մուտք գործեք՝ թիմի հետ համաժամեցնելու և ստորագրված հաշիվները վերբեռնելու համար։</string>
+    <string name="open_settings">Բացել կարգավորումները</string>
+    <string name="prev_week">Նախորդ շաբաթ</string>
+    <string name="next_week">Հաջորդ շաբաթ</string>
+    <string name="dispatch_overview_title">Դիսպետչերի ամփոփում</string>
+    <string name="metric_unassigned">Չնշանակված</string>
+    <string name="metric_in_progress">Ընթացքում</string>
+    <string name="driver_workload_title">Վարորդների ծանրաբեռնվածություն</string>
+    <string name="driver_stops_summary">%1$d ակտիվ • %2$d ավարտ.</string>
+    <string name="unassigned_jobs_alert">%1$d ակտիվ պատվեր առանց վարորդի</string>
+    <string name="assign_action">Նշանակել</string>
+    <string name="accountant_overview_title">Փաստաթղթեր և հաշիվներ</string>
+    <string name="metric_unsigned">Չստորագրված</string>
+    <string name="metric_upload_failed">Վերբեռնման սխալ</string>
+    <string name="metric_signed_synced">Հաստատված</string>
+    <string name="open_invoices_action">Բացել հաշիվները</string>
+    <string name="accountant_attention_title">Ուշադրություն պահանջող հաշիվներ</string>
+    <string name="accountant_all_clear">Բոլոր հաշիվները ստորագրված և համաժամեցված են։</string>
+    <string name="active_jobs_badge">%1$d ակտիվ</string>
+    <string name="firebase_not_bundled_desc">Օֆլայն ռեժիմ․ Firebase-ի կարգավորումը (google-services.json) ներառված չէ։ Բոլոր տվյալները պահվում են սարքում։</string>
+    <string name="firebase_not_signed_in_desc">Firebase-ը կարգավորված է (%1$s), բայց մուտք չեք գործել։ Մուտք գործեք ստորև՝ համաժամեցնելու համար։</string>
+    <string name="firebase_signed_in_desc">Մուտք գործած է՝ %1$s • App Check՝ %2$s</string>
+    <string name="sync_notif_access_title">DeliFar համաժամեցման մուտքի խնդիր</string>
+    <string name="sync_notif_access_body">Ամպային համաժամեցումը մերժվել է կամ սերվերը կարգավորված չէ։ Ստուգեք կարգավորումներում։</string>
+    <string name="sync_notif_retry_title">DeliFar վերբեռնման կրկնություն է պահանջվում</string>
+    <string name="sync_notif_retry_body">Որոշ հաշիվներ կամ թարմացումներ դեռ չեն վերբեռնվել։ Բացեք DeliFar-ը՝ կրկնելու համար։</string>
 </resources>

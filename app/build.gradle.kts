@@ -147,9 +147,17 @@ dependencies {
     // Automated unit & Room migration / Robolectric tests
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    // Support Android Studio JBR 25 (classfile major version 69) in Robolectric bytecode instrumentation
+    testImplementation("org.ow2.asm:asm:9.9")
+    testImplementation("org.ow2.asm:asm-commons:9.9")
+    testImplementation("org.ow2.asm:asm-tree:9.9")
+    testImplementation("org.ow2.asm:asm-util:9.9")
+    testImplementation("org.ow2.asm:asm-analysis:9.9")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("androidx.room:room-testing:2.7.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    testImplementation(platform("androidx.compose:compose-bom:2024.09.00"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
 
     // Real Android Emulator / device instrumentation startup smoke tests
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

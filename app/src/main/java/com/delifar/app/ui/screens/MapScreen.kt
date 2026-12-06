@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,11 +20,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Directions
-import androidx.compose.material.icons.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Route
@@ -95,6 +96,7 @@ fun MapScreen(
     zoneId: ZoneId,
     userRole: String,
     viewModel: DeliFarViewModel,
+    topBarSyncAction: @Composable () -> Unit = {},
     onOpenStore: (String) -> Unit,
     onOpenJob: (String) -> Unit,
     onNewJobForStore: (String) -> Unit
@@ -217,10 +219,12 @@ fun MapScreen(
     val reviewPinMsg = lStr(R.string.map_review_pin_before_nav)
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = { Text(lStr(R.string.map_title), style = MaterialTheme.typography.titleLarge) },
                 actions = {
+                    topBarSyncAction()
                     if (!listMode) {
                         IconButton(onClick = { minimalStyle = !minimalStyle }) {
                             Icon(
@@ -232,7 +236,7 @@ fun MapScreen(
                     }
                     TextButton(onClick = { listMode = !listMode }) {
                         Icon(
-                            imageVector = if (listMode) Icons.Default.Map else Icons.Default.FormatListBulleted,
+                            imageVector = if (listMode) Icons.Default.Map else Icons.AutoMirrored.Filled.FormatListBulleted,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )

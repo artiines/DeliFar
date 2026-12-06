@@ -87,14 +87,10 @@ import com.delifar.app.data.JobType
 import com.delifar.app.data.StoreHoursEntity
 import com.delifar.app.domain.BusinessRules
 import com.delifar.app.network.GeoValidation
-import com.delifar.app.ui.theme.AmberAccent
-import com.delifar.app.ui.theme.AmberContainer
-import com.delifar.app.ui.theme.InfoBlue
-import com.delifar.app.ui.theme.InfoContainer
-import com.delifar.app.ui.theme.SuccessContainer
-import com.delifar.app.ui.theme.SuccessGreen
-import com.delifar.app.ui.theme.TerracottaContainer
-import com.delifar.app.ui.theme.TerracottaError
+import com.delifar.app.ui.theme.DeliFarRadius
+import com.delifar.app.ui.theme.DeliFarSpacing
+import com.delifar.app.ui.theme.DeliFarThemeTokens
+import com.delifar.app.ui.theme.tabular
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -114,7 +110,7 @@ fun ProvideAppLocale(languageCode: String, content: @Composable () -> Unit) {
         if (languageCode == "system") {
             baseContext.resources.configuration.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
         } else {
-            Locale(languageCode)
+            Locale.forLanguageTag(languageCode)
         }
     }
     val localizedContext = remember(baseContext, languageCode, resolvedLocale) {
@@ -184,12 +180,16 @@ fun invoiceStatusLabel(status: String): String = when (status) {
     else -> status
 }
 
-fun invoiceStatusColors(status: String): Pair<Color, Color> = when (status) {
-    InvoiceStatus.SYNCHRONIZED, InvoiceStatus.SIGNED -> SuccessContainer to SuccessGreen
-    InvoiceStatus.PENDING_UPLOAD -> InfoContainer to InfoBlue
-    InvoiceStatus.UPLOAD_FAILED -> TerracottaContainer to TerracottaError
-    InvoiceStatus.VOIDED -> Color(0xFFE5E7EB) to Color(0xFF4B5563)
-    else -> AmberContainer to Color(0xFF92400E)
+@Composable
+fun invoiceStatusColors(status: String): Pair<Color, Color> {
+    val sem = DeliFarThemeTokens.colors
+    return when (status) {
+        InvoiceStatus.SYNCHRONIZED, InvoiceStatus.SIGNED -> sem.successContainer to sem.onSuccessContainer
+        InvoiceStatus.PENDING_UPLOAD -> sem.infoContainer to sem.onInfoContainer
+        InvoiceStatus.UPLOAD_FAILED -> sem.dangerContainer to sem.onDangerContainer
+        InvoiceStatus.VOIDED -> sem.neutralTagContainer to sem.neutralTag
+        else -> sem.warningContainer to sem.onWarningContainer
+    }
 }
 
 @Composable
@@ -203,43 +203,33 @@ fun weekdayShortLabel(day: Int): String = when (day) {
     else -> lStr(R.string.day_sun)
 }
 
+@Composable
 fun statusColors(status: String, overdue: Boolean): Pair<Color, Color> {
-    if (overdue) return TerracottaContainer to TerracottaError
+    val sem = DeliFarThemeTokens.colors
+    if (overdue) return sem.dangerContainer to sem.onDangerContainer
     return when (status) {
-        JobStatus.PROGRESS -> InfoContainer to InfoBlue
-        JobStatus.COMPLETED -> SuccessContainer to SuccessGreen
-        JobStatus.CANCELED -> Color(0xFFE5E7EB) to Color(0xFF4B5563)
-        else -> AmberContainer to Color(0xFF92400E)
+        JobStatus.PROGRESS -> sem.infoContainer to sem.onInfoContainer
+        JobStatus.COMPLETED -> sem.successContainer to sem.onSuccessContainer
+        JobStatus.CANCELED -> sem.neutralTagContainer to sem.neutralTag
+        else -> sem.warningContainer to sem.onWarningContainer
     }
 }
 
 @Composable
 fun StatusTag(text: String, bg: Color, fg: Color) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(bg)
-            .padding(horizontal = 8.dp, vertical = 3.dp)
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = fg,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1
-        )
-    }
+    DeliFarStatusPill(text = text, bg = bg, fg = fg)
 }
 
 @Composable
 fun RoleBadge(role: String) {
+    val sem = DeliFarThemeTokens.colors
     val (bg, fg) = when (role) {
         EmployeeRole.OWNER -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        EmployeeRole.MANAGER -> InfoContainer to InfoBlue
-        EmployeeRole.ACCOUNTANT -> SuccessContainer to SuccessGreen
-        else -> AmberContainer to Color(0xFF92400E)
+        EmployeeRole.MANAGER -> sem.infoContainer to sem.onInfoContainer
+        EmployeeRole.ACCOUNTANT -> sem.successContainer to sem.onSuccessContainer
+        else -> sem.warningContainer to sem.onWarningContainer
     }
-    StatusTag(text = roleLabel(role), bg = bg, fg = fg)
+    DeliFarStatusPill(text = roleLabel(role), bg = bg, fg = fg)
 }
 
 @Composable
@@ -260,16 +250,19 @@ fun syncStatusLabel(
 }
 
 @Composable
-fun syncStatusColors(status: CloudSyncStatus): Pair<Color, Color> = when (status) {
-    CloudSyncStatus.FULLY_SYNCHRONIZED -> SuccessContainer to SuccessGreen
-    CloudSyncStatus.SYNCHRONIZING, CloudSyncStatus.CONNECTING -> InfoContainer to InfoBlue
-    CloudSyncStatus.UPLOAD_PENDING,
-    CloudSyncStatus.CONFIGURED_NOT_SIGNED_IN,
-    CloudSyncStatus.AUTHENTICATION_REQUIRED -> AmberContainer to Color(0xFF92400E)
-    CloudSyncStatus.SYNCHRONIZATION_FAILED,
-    CloudSyncStatus.ACCESS_DENIED_OR_UNCONFIGURED -> TerracottaContainer to TerracottaError
-    CloudSyncStatus.OFFLINE_SAVING_LOCALLY ->
-        MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+fun syncStatusColors(status: CloudSyncStatus): Pair<Color, Color> {
+    val sem = DeliFarThemeTokens.colors
+    return when (status) {
+        CloudSyncStatus.FULLY_SYNCHRONIZED -> sem.successContainer to sem.onSuccessContainer
+        CloudSyncStatus.SYNCHRONIZING, CloudSyncStatus.CONNECTING -> sem.infoContainer to sem.onInfoContainer
+        CloudSyncStatus.UPLOAD_PENDING,
+        CloudSyncStatus.CONFIGURED_NOT_SIGNED_IN,
+        CloudSyncStatus.AUTHENTICATION_REQUIRED -> sem.warningContainer to sem.onWarningContainer
+        CloudSyncStatus.SYNCHRONIZATION_FAILED,
+        CloudSyncStatus.ACCESS_DENIED_OR_UNCONFIGURED -> sem.dangerContainer to sem.onDangerContainer
+        CloudSyncStatus.OFFLINE_SAVING_LOCALLY ->
+            sem.surfaceSubtle to MaterialTheme.colorScheme.onSurfaceVariant
+    }
 }
 
 @Composable
@@ -311,8 +304,8 @@ fun SyncStatusBanner(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 40.dp)
-                .padding(horizontal = 14.dp, vertical = 6.dp),
+                .defaultMinSize(minHeight = DeliFarSpacing.touchTarget)
+                .padding(horizontal = DeliFarSpacing.lg, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -392,6 +385,7 @@ fun JobCard(
     onQuickAdvanceStatus: (() -> Unit)? = null,
     onQuickInvoice: (() -> Unit)? = null
 ) {
+    val sem = DeliFarThemeTokens.colors
     val today = remember(zoneId) { BusinessRules.todayInZone(zoneId) }
     val overdue = BusinessRules.isOverdue(row.job.date, row.job.status, today)
     val (badgeBg, badgeFg) = statusColors(row.job.status, overdue)
@@ -402,15 +396,15 @@ fun JobCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(DeliFarRadius.card),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(
             width = 1.dp,
-            color = if (overdue) TerracottaError.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+            color = if (overdue) sem.danger.copy(alpha = 0.55f) else sem.hairline
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(DeliFarSpacing.lg)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -419,20 +413,20 @@ fun JobCard(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     Surface(
                         color = if (row.job.type == JobType.DELIVERY) MaterialTheme.colorScheme.primaryContainer
-                        else AmberContainer,
-                        shape = RoundedCornerShape(8.dp)
+                        else sem.warningContainer,
+                        shape = RoundedCornerShape(DeliFarRadius.control)
                     ) {
                         Icon(
                             imageVector = if (row.job.type == JobType.DELIVERY) Icons.Default.LocalShipping
                             else Icons.Default.Inventory2,
                             contentDescription = jobTypeLabel(row.job.type),
-                            tint = if (row.job.type == JobType.DELIVERY) MaterialTheme.colorScheme.primary else AmberAccent,
+                            tint = if (row.job.type == JobType.DELIVERY) MaterialTheme.colorScheme.onPrimaryContainer else sem.onWarningContainer,
                             modifier = Modifier
-                                .padding(6.dp)
+                                .padding(DeliFarSpacing.sm)
                                 .size(18.dp)
                         )
                     }
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(DeliFarSpacing.md))
                     Column(modifier = Modifier.weight(1f)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -462,11 +456,11 @@ fun JobCard(
                         )
                     }
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(DeliFarSpacing.sm))
                 StatusTag(text = statusText, bg = badgeBg, fg = badgeFg)
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(DeliFarSpacing.sm))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -480,35 +474,35 @@ fun JobCard(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(15.dp)
                     )
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(DeliFarSpacing.xs))
                     Text(
                         text = "${row.job.date} • ${row.job.time ?: lStr(R.string.untimed)}",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.tabular(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DeliFarSpacing.sm)) {
                     if (row.job.issue != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.Warning,
                                 contentDescription = null,
-                                tint = AmberAccent,
+                                tint = sem.warning,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(Modifier.width(3.dp))
                             Text(
                                 text = issueLabel(row.job.issue),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = AmberAccent,
+                                color = sem.warning,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
                     Text(
                         text = "${jobTypeLabel(row.job.type)} • $lineText",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.tabular(),
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium
                     )
@@ -531,7 +525,7 @@ fun JobCard(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(14.dp)
                             )
-                            Spacer(Modifier.width(4.dp))
+                            Spacer(Modifier.width(DeliFarSpacing.xs))
                             Text(
                                 text = row.job.assignedDriverName,
                                 style = MaterialTheme.typography.labelMedium,
@@ -548,14 +542,14 @@ fun JobCard(
                             Icon(
                                 imageVector = if (allSigned) Icons.Default.Verified else Icons.Default.Description,
                                 contentDescription = null,
-                                tint = if (allSigned) SuccessGreen else AmberAccent,
+                                tint = if (allSigned) sem.success else sem.warning,
                                 modifier = Modifier.size(14.dp)
                             )
-                            Spacer(Modifier.width(4.dp))
+                            Spacer(Modifier.width(DeliFarSpacing.xs))
                             Text(
                                 text = "${row.signedInvoiceCount}/${row.invoiceCount} ${lStr(R.string.invoice_status_signed)}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (allSigned) SuccessGreen else AmberAccent,
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                color = if (allSigned) sem.success else sem.warning,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -573,7 +567,7 @@ fun JobCard(
                     if (!receivingHoursToday.isNullOrBlank()) {
                         Text(
                             text = "${lStr(R.string.receiving_hours)}: $receivingHoursToday",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall.tabular(),
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -588,68 +582,88 @@ fun JobCard(
                 }
             }
 
-            // One-handed driver quick actions (only shown when callbacks provided and job is active)
+            // One-handed driver quick actions (responsive layout preventing label truncation at 320-360dp)
             val isActive = row.job.status in JobStatus.ACTIVE
             val hasQuickActions = isActive && (onQuickNavigate != null || onQuickCall != null || onQuickAdvanceStatus != null || onQuickInvoice != null)
             if (hasQuickActions) {
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (onQuickNavigate != null) {
-                        OutlinedButton(
-                            onClick = onQuickNavigate,
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .defaultMinSize(minHeight = 44.dp)
+                Spacer(Modifier.height(DeliFarSpacing.md))
+                Column(verticalArrangement = Arrangement.spacedBy(DeliFarSpacing.sm)) {
+                    if (onQuickNavigate != null || onQuickAdvanceStatus != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(DeliFarSpacing.sm),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Directions, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(lStr(R.string.directions), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (onQuickNavigate != null) {
+                                OutlinedButton(
+                                    onClick = onQuickNavigate,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = DeliFarSpacing.touchTarget)
+                                ) {
+                                    Icon(Icons.Default.Directions, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(lStr(R.string.directions), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            if (onQuickAdvanceStatus != null) {
+                                val isInProgress = row.job.status == JobStatus.PROGRESS
+                                OutlinedButton(
+                                    onClick = onQuickAdvanceStatus,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = DeliFarSpacing.touchTarget)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isInProgress) Icons.Default.CheckCircle else Icons.Default.PlayArrow,
+                                        contentDescription = null,
+                                        tint = if (isInProgress) sem.success else MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = if (isInProgress) lStr(R.string.action_complete) else lStr(R.string.action_start),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
                         }
                     }
-                    if (onQuickCall != null) {
-                        OutlinedButton(
-                            onClick = onQuickCall,
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                            modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
+                    if (onQuickCall != null || onQuickInvoice != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(DeliFarSpacing.sm),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Call, contentDescription = lStr(R.string.call_store), modifier = Modifier.size(16.dp))
-                        }
-                    }
-                    if (onQuickInvoice != null) {
-                        OutlinedButton(
-                            onClick = onQuickInvoice,
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                            modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 44.dp)
-                        ) {
-                            Icon(Icons.Default.Description, contentDescription = lStr(R.string.quick_invoice_action), modifier = Modifier.size(16.dp))
-                        }
-                    }
-                    if (onQuickAdvanceStatus != null) {
-                        val isInProgress = row.job.status == JobStatus.PROGRESS
-                        OutlinedButton(
-                            onClick = onQuickAdvanceStatus,
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .defaultMinSize(minHeight = 44.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isInProgress) Icons.Default.CheckCircle else Icons.Default.PlayArrow,
-                                contentDescription = null,
-                                tint = if (isInProgress) SuccessGreen else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = if (isInProgress) lStr(R.string.action_complete) else lStr(R.string.action_start),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            if (onQuickCall != null) {
+                                OutlinedButton(
+                                    onClick = onQuickCall,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = 44.dp)
+                                ) {
+                                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(lStr(R.string.call_store), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            if (onQuickInvoice != null) {
+                                OutlinedButton(
+                                    onClick = onQuickInvoice,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = 44.dp)
+                                ) {
+                                    Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(lStr(R.string.quick_invoice_action), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
                         }
                     }
                 }
@@ -663,6 +677,7 @@ fun ReceivingWindowStatusTag(
     hours: List<StoreHoursEntity>,
     zoneId: ZoneId = BusinessRules.LA_ZONE
 ) {
+    val sem = DeliFarThemeTokens.colors
     val status = remember(hours, zoneId) {
         val now = BusinessRules.nowInZone(zoneId)
         val dateIso = now.toLocalDate().toString()
@@ -672,18 +687,18 @@ fun ReceivingWindowStatusTag(
     when (status) {
         BusinessRules.HoursCheckResult.OK -> StatusTag(
             text = lStr(R.string.receiving_open_now),
-            bg = SuccessContainer,
-            fg = SuccessGreen
+            bg = sem.successContainer,
+            fg = sem.onSuccessContainer
         )
         BusinessRules.HoursCheckResult.OUTSIDE_WINDOWS -> StatusTag(
             text = lStr(R.string.receiving_outside_hours),
-            bg = AmberContainer,
-            fg = AmberAccent
+            bg = sem.warningContainer,
+            fg = sem.onWarningContainer
         )
         BusinessRules.HoursCheckResult.CLOSED -> StatusTag(
             text = lStr(R.string.receiving_closed_today),
-            bg = TerracottaContainer,
-            fg = TerracottaError
+            bg = sem.dangerContainer,
+            fg = sem.onDangerContainer
         )
         BusinessRules.HoursCheckResult.UNKNOWN -> Unit
     }

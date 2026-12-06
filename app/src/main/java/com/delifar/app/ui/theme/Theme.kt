@@ -1,97 +1,122 @@
 package com.delifar.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val ForestPrimary = Color(0xFF183A37)
-val ForestContainer = Color(0xFFD6EAE7)
-val AmberAccent = Color(0xFFD97706)
-val AmberContainer = Color(0xFFFEF3C7)
-val TerracottaError = Color(0xFFB91C1C)
-val TerracottaContainer = Color(0xFFFEE2E2)
-val SlateSurface = Color(0xFFF6F5F1)
-val CardWhite = Color(0xFFFFFFFF)
-val InkPrimary = Color(0xFF141B1A)
-val InkSecondary = Color(0xFF51605E)
-val OutlineSubtle = Color(0xFFD4DDD9)
+// Backwards-compatible brand color aliases
+val ForestPrimary = DeliFarPalette.Forest800
+val ForestContainer = DeliFarPalette.Forest100
+val AmberAccent = DeliFarPalette.Amber600
+val AmberContainer = DeliFarPalette.Amber100
+val TerracottaError = DeliFarPalette.Red700
+val TerracottaContainer = DeliFarPalette.Red100
+val SlateSurface = DeliFarPalette.Slate50
+val CardWhite = DeliFarPalette.White
+val InkPrimary = DeliFarPalette.Slate900
+val InkSecondary = DeliFarPalette.Slate600
+val OutlineSubtle = DeliFarPalette.Slate300
 
-val SuccessGreen = Color(0xFF15803D)
-val SuccessContainer = Color(0xFFDCFCE7)
-val InfoBlue = Color(0xFF1D4ED8)
-val InfoContainer = Color(0xFFDBEAFE)
+val SuccessGreen = DeliFarPalette.Green700
+val SuccessContainer = DeliFarPalette.Green100
+val InfoBlue = DeliFarPalette.Blue700
+val InfoContainer = DeliFarPalette.Blue100
 
 private val LightColors = lightColorScheme(
-    primary = ForestPrimary,
+    primary = DeliFarPalette.Forest800,
     onPrimary = Color.White,
-    primaryContainer = ForestContainer,
-    onPrimaryContainer = Color(0xFF0B2220),
-    secondary = AmberAccent,
+    primaryContainer = DeliFarPalette.Forest100,
+    onPrimaryContainer = DeliFarPalette.Forest900,
+    secondary = DeliFarPalette.Amber600,
     onSecondary = Color.White,
-    secondaryContainer = AmberContainer,
-    onSecondaryContainer = Color(0xFF451A03),
-    tertiary = InfoBlue,
+    secondaryContainer = DeliFarPalette.Amber100,
+    onSecondaryContainer = DeliFarPalette.Amber950,
+    tertiary = DeliFarPalette.Blue700,
     onTertiary = Color.White,
-    tertiaryContainer = InfoContainer,
+    tertiaryContainer = DeliFarPalette.Blue100,
     onTertiaryContainer = Color(0xFF1E3A8A),
-    background = SlateSurface,
-    onBackground = InkPrimary,
-    surface = CardWhite,
-    onSurface = InkPrimary,
-    surfaceVariant = Color(0xFFECEFE9),
-    onSurfaceVariant = InkSecondary,
-    outline = OutlineSubtle,
-    error = TerracottaError,
+    background = DeliFarPalette.Slate50,
+    onBackground = DeliFarPalette.Slate900,
+    surface = DeliFarPalette.White,
+    onSurface = DeliFarPalette.Slate900,
+    surfaceVariant = DeliFarPalette.Slate100,
+    onSurfaceVariant = DeliFarPalette.Slate600,
+    outline = DeliFarPalette.Slate300,
+    outlineVariant = DeliFarPalette.Slate200,
+    error = DeliFarPalette.Red700,
     onError = Color.White,
-    errorContainer = TerracottaContainer,
-    onErrorContainer = Color(0xFF7F1D1D)
+    errorContainer = DeliFarPalette.Red100,
+    onErrorContainer = DeliFarPalette.Red800
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF7DD3C8),
+    primary = DeliFarPalette.Forest200,
     onPrimary = Color(0xFF0A2421),
-    primaryContainer = Color(0xFF1E4B47),
-    onPrimaryContainer = Color(0xFFD6EAE7),
-    secondary = Color(0xFFFBBF24),
-    onSecondary = Color(0xFF3E2200),
-    secondaryContainer = Color(0xFF5E3905),
-    onSecondaryContainer = Color(0xFFFEF3C7),
-    background = Color(0xFF101514),
-    onBackground = Color(0xFFE9F0EE),
-    surface = Color(0xFF171E1D),
-    onSurface = Color(0xFFE9F0EE),
-    surfaceVariant = Color(0xFF232D2B),
-    onSurfaceVariant = Color(0xFFA9B8B5),
-    outline = Color(0xFF354441),
-    error = Color(0xFFFCA5A5),
+    primaryContainer = DeliFarPalette.Forest700,
+    onPrimaryContainer = DeliFarPalette.Forest100,
+    secondary = DeliFarPalette.Amber400,
+    onSecondary = DeliFarPalette.Amber950,
+    secondaryContainer = DeliFarPalette.AmberDarkBg,
+    onSecondaryContainer = DeliFarPalette.Amber100,
+    tertiary = DeliFarPalette.Blue300,
+    onTertiary = Color(0xFF0C1E3A),
+    tertiaryContainer = DeliFarPalette.BlueDarkBg,
+    onTertiaryContainer = DeliFarPalette.Blue100,
+    background = DeliFarPalette.DarkCanvas,
+    onBackground = DeliFarPalette.DarkTextPrimary,
+    surface = DeliFarPalette.DarkSurface,
+    onSurface = DeliFarPalette.DarkTextPrimary,
+    surfaceVariant = DeliFarPalette.DarkSurfaceSubtle,
+    onSurfaceVariant = DeliFarPalette.DarkTextSecondary,
+    outline = DeliFarPalette.DarkOutline,
+    outlineVariant = Color(0xFF24302E),
+    error = DeliFarPalette.Red300,
     onError = Color(0xFF5A0B0B),
-    errorContainer = Color(0xFF7F1D1D),
-    onErrorContainer = Color(0xFFFEE2E2)
+    errorContainer = DeliFarPalette.RedDarkBg,
+    onErrorContainer = DeliFarPalette.Red100
 )
 
 private val DeliFarTypography = Typography(
+    displaySmall = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.4).sp,
+        fontFeatureSettings = "tnum"
+    ),
     headlineMedium = TextStyle(
         fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 30.sp,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
         letterSpacing = (-0.3).sp
     ),
     titleLarge = TextStyle(
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
-        lineHeight = 26.sp
+        lineHeight = 26.sp,
+        letterSpacing = (-0.15).sp
     ),
     titleMedium = TextStyle(
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 22.sp
+    ),
+    titleSmall = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
     ),
     bodyLarge = TextStyle(
         fontWeight = FontWeight.Normal,
@@ -103,6 +128,11 @@ private val DeliFarTypography = Typography(
         fontSize = 14.sp,
         lineHeight = 20.sp
     ),
+    bodySmall = TextStyle(
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 16.sp
+    ),
     labelLarge = TextStyle(
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
@@ -112,17 +142,44 @@ private val DeliFarTypography = Typography(
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp
+    ),
+    labelSmall = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 14.sp
     )
 )
+
+private val DeliFarShapes = Shapes(
+    extraSmall = RoundedCornerShape(DeliFarRadius.badge),
+    small = RoundedCornerShape(DeliFarRadius.control),
+    medium = RoundedCornerShape(DeliFarRadius.card),
+    large = RoundedCornerShape(DeliFarRadius.sheet),
+    extraLarge = RoundedCornerShape(24.dp)
+)
+
+fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
+
+object DeliFarThemeTokens {
+    val colors: DeliFarSemanticColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalDeliFarColors.current
+}
 
 @Composable
 fun DeliFarTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = DeliFarTypography,
-        content = content
-    )
+    val colorScheme = if (darkTheme) DarkColors else LightColors
+    val semanticColors = if (darkTheme) DarkDeliFarSemanticColors else LightDeliFarSemanticColors
+    CompositionLocalProvider(LocalDeliFarColors provides semanticColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = DeliFarTypography,
+            shapes = DeliFarShapes,
+            content = content
+        )
+    }
 }

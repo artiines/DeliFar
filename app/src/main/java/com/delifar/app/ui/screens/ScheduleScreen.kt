@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +54,8 @@ import com.delifar.app.data.JobStatus
 import com.delifar.app.data.StoreWithHours
 import com.delifar.app.domain.BusinessRules
 import com.delifar.app.domain.RolePermissions
+import com.delifar.app.ui.components.DeliFarEmptyState
+import com.delifar.app.ui.components.DeliFarSectionHeader
 import com.delifar.app.ui.components.JobCard
 import com.delifar.app.ui.components.LocalAppLocale
 import com.delifar.app.ui.components.lStr
@@ -58,7 +63,10 @@ import com.delifar.app.ui.components.launchDialer
 import com.delifar.app.ui.components.launchDirections
 import com.delifar.app.ui.components.todayHoursSummary
 import com.delifar.app.ui.components.weekdayShortLabel
-import com.delifar.app.ui.theme.TerracottaError
+import com.delifar.app.ui.theme.DeliFarRadius
+import com.delifar.app.ui.theme.DeliFarSpacing
+import com.delifar.app.ui.theme.DeliFarThemeTokens
+import com.delifar.app.ui.theme.tabular
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -74,6 +82,7 @@ fun ScheduleScreen(
     zoneId: ZoneId,
     userRole: String = "",
     canManage: Boolean,
+    topBarSyncAction: @Composable () -> Unit = {},
     onOpenJob: (String) -> Unit,
     onNewJob: () -> Unit,
     onQuickStartJob: ((String) -> Unit)? = null,
@@ -83,6 +92,7 @@ fun ScheduleScreen(
 ) {
     val context = LocalContext.current
     val appLocale = LocalAppLocale.current
+    val sem = DeliFarThemeTokens.colors
     val today = remember(zoneId) { BusinessRules.todayInZone(zoneId) }
     var selectedDate by remember(zoneId) { mutableStateOf(today) }
     var mode by remember { mutableStateOf(ScheduleMode.WEEK) }
@@ -118,6 +128,7 @@ fun ScheduleScreen(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = {
@@ -125,11 +136,12 @@ fun ScheduleScreen(
                         Text(lStr(R.string.schedule_title), style = MaterialTheme.typography.titleLarge)
                         Text(
                             "${weekStart.format(monthFmt)} – ${weekEnd.format(monthFmt)} • ${zoneId.id}",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium.tabular(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 },
+                actions = { topBarSyncAction() },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
@@ -153,24 +165,30 @@ fun ScheduleScreen(
             // Monday-Sunday week navigation strip
             Surface(
                 color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
-                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, sem.hairline),
+                shape = RoundedCornerShape(DeliFarRadius.card),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
+                    .padding(horizontal = DeliFarSpacing.lg, vertical = 6.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                        .padding(vertical = DeliFarSpacing.xs, horizontal = DeliFarSpacing.xxs),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = { selectedDate = selectedDate.minusWeeks(1) }) {
-                        Icon(Icons.Default.ChevronLeft, contentDescription = "Previous week")
+                    IconButton(
+                        onClick = { selectedDate = selectedDate.minusWeeks(1) },
+                        modifier = Modifier.defaultMinSize(
+                            minWidth = 40.dp,
+                            minHeight = DeliFarSpacing.touchTarget
+                        )
+                    ) {
+                        Icon(Icons.Default.ChevronLeft, contentDescription = lStr(R.string.prev_week))
                     }
                     Row(
                         modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         weekDays.forEach { day ->
                             val isSelected = day == selectedDate && mode == ScheduleMode.DAY
@@ -178,8 +196,11 @@ fun ScheduleScreen(
                             val count = activeCountsByDate[day.toString()] ?: 0
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = DeliFarSpacing.touchTarget)
+                                    .clip(RoundedCornerShape(DeliFarRadius.control))
                                     .background(
                                         when {
                                             isSelected -> MaterialTheme.colorScheme.primary
@@ -191,18 +212,22 @@ fun ScheduleScreen(
                                         selectedDate = day
                                         mode = ScheduleMode.DAY
                                     }
-                                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                                    .padding(horizontal = 2.dp, vertical = 4.dp)
                             ) {
                                 Text(
                                     text = weekdayShortLabel(day.dayOfWeek.value),
                                     style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimary
                                     else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = day.dayOfMonth.toString(),
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = MaterialTheme.typography.labelLarge.tabular(),
                                     fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimary
                                     else MaterialTheme.colorScheme.onSurface
                                 )
@@ -214,7 +239,7 @@ fun ScheduleScreen(
                                         .background(
                                             when {
                                                 count == 0 -> MaterialTheme.colorScheme.surface.copy(alpha = 0f)
-                                                day.isBefore(today) -> TerracottaError
+                                                day.isBefore(today) -> sem.danger
                                                 isSelected -> MaterialTheme.colorScheme.onPrimary
                                                 else -> MaterialTheme.colorScheme.secondary
                                             }
@@ -223,8 +248,14 @@ fun ScheduleScreen(
                             }
                         }
                     }
-                    IconButton(onClick = { selectedDate = selectedDate.plusWeeks(1) }) {
-                        Icon(Icons.Default.ChevronRight, contentDescription = "Next week")
+                    IconButton(
+                        onClick = { selectedDate = selectedDate.plusWeeks(1) },
+                        modifier = Modifier.defaultMinSize(
+                            minWidth = 40.dp,
+                            minHeight = DeliFarSpacing.touchTarget
+                        )
+                    ) {
+                        Icon(Icons.Default.ChevronRight, contentDescription = lStr(R.string.next_week))
                     }
                 }
             }
@@ -270,16 +301,17 @@ fun ScheduleScreen(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                contentPadding = PaddingValues(start = DeliFarSpacing.lg, end = DeliFarSpacing.lg, top = DeliFarSpacing.sm, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(DeliFarSpacing.md)
             ) {
                 if (groupedByDate.isEmpty()) {
                     item {
-                        Text(
-                            text = lStr(R.string.no_jobs_in_filter),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 12.dp)
+                        DeliFarEmptyState(
+                            icon = Icons.Default.CalendarMonth,
+                            title = lStr(R.string.schedule_title),
+                            body = lStr(R.string.no_jobs_in_filter),
+                            actionLabel = if (hasActiveStores && canManage) lStr(R.string.new_job) else null,
+                            onAction = if (hasActiveStores && canManage) onNewJob else null
                         )
                     }
                 } else {
@@ -291,12 +323,11 @@ fun ScheduleScreen(
                             } else {
                                 dateIso
                             }
-                            Text(
-                                text = dayHeader,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (parsed != null && parsed.isBefore(today)) TerracottaError
-                                else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = 6.dp)
+                            DeliFarSectionHeader(
+                                title = dayHeader,
+                                count = rows.size,
+                                accentColor = if (parsed != null && parsed.isBefore(today)) sem.danger
+                                else MaterialTheme.colorScheme.primary
                             )
                         }
                         items(rows, key = { it.job.id }) { row ->
