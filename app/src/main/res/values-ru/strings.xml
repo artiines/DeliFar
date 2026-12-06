@@ -481,4 +481,41 @@
     <string name="vm_restore_failed">Ошибка восстановления: %1$s</string>
     <string name="vm_backup_merged">Резервная копия успешно объединена.</string>
     <string name="vm_import_rejected">Импорт отклонён: %1$s</string>
+
+    <!-- Phase 1 Design System, Sync Pill & Role Dashboards -->
+    <string name="sync_pill_synced">Синхр.</string>
+    <string name="sync_pill_offline">Офлайн</string>
+    <string name="sync_pill_syncing">Синхр…</string>
+    <string name="sync_pill_connecting">Подкл…</string>
+    <string name="sync_pill_pending">Ожид.: %1$d</string>
+    <string name="sync_pill_failed">Сбой: %1$d</string>
+    <string name="sync_pill_auth">Войти</string>
+    <string name="sync_pill_denied">Сбой доступа</string>
+    <string name="sync_sheet_offline_desc">Изменения надёжно сохранены на устройстве и синхронизируются при появлении сети.</string>
+    <string name="sync_sheet_auth_desc">Войдите, чтобы синхронизировать данные с командой и загружать подписанные накладные.</string>
+    <string name="open_settings">Открыть настройки</string>
+    <string name="prev_week">Предыдущая неделя</string>
+    <string name="next_week">Следующая неделя</string>
+    <string name="dispatch_overview_title">Обзор диспетчера</string>
+    <string name="metric_unassigned">Не назначено</string>
+    <string name="metric_in_progress">В работе</string>
+    <string name="driver_workload_title">Загрузка водителей</string>
+    <string name="driver_stops_summary">%1$d актив. • %2$d выполн.</string>
+    <string name="unassigned_jobs_alert">%1$d актив. заказ(а) без водителя</string>
+    <string name="assign_action">Назначить</string>
+    <string name="accountant_overview_title">Документы и накладные</string>
+    <string name="metric_unsigned">Без подписи</string>
+    <string name="metric_upload_failed">Ошибки загрузки</string>
+    <string name="metric_signed_synced">Проверено</string>
+    <string name="open_invoices_action">Открыть накладные</string>
+    <string name="accountant_attention_title">Требуют внимания</string>
+    <string name="accountant_all_clear">Все накладные подписаны и синхронизированы.</string>
+    <string name="active_jobs_badge">%1$d актив.</string>
+    <string name="firebase_not_bundled_desc">Офлайн-режим: конфигурация Firebase (google-services.json) не включена в сборку. Все данные сохраняются на устройстве.</string>
+    <string name="firebase_not_signed_in_desc">Firebase настроен (%1$s), но вход не выполнен. Войдите ниже для синхронизации с облаком.</string>
+    <string name="firebase_signed_in_desc">Вход выполнен: %1$s • App Check: %2$s</string>
+    <string name="sync_notif_access_title">Проблема доступа синхронизации DeliFar</string>
+    <string name="sync_notif_access_body">Доступ к синхронизации отклонён или сервер не настроен. Откройте «Настройки» для проверки.</string>
+    <string name="sync_notif_retry_title">Требуется повторная отправка DeliFar</string>
+    <string name="sync_notif_retry_body">Часть накладных или обновлений ещё не загружена. Откройте DeliFar для повтора.</string>
 </resources>

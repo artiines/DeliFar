@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,16 +25,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Print
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -67,16 +66,17 @@ import com.delifar.app.documents.SignedPdfGenerator
 import com.delifar.app.domain.BusinessRules
 import com.delifar.app.domain.RolePermissions
 import com.delifar.app.ui.DeliFarViewModel
-import com.delifar.app.ui.components.StatusTag
+import com.delifar.app.ui.components.DeliFarCard
+import com.delifar.app.ui.components.DeliFarCardTone
+import com.delifar.app.ui.components.DeliFarEmptyState
+import com.delifar.app.ui.components.DeliFarSearchField
+import com.delifar.app.ui.components.DeliFarStatusPill
 import com.delifar.app.ui.components.invoiceStatusColors
 import com.delifar.app.ui.components.invoiceStatusLabel
 import com.delifar.app.ui.components.lStr
-import com.delifar.app.ui.theme.InfoBlue
-import com.delifar.app.ui.theme.InfoContainer
-import com.delifar.app.ui.theme.SuccessContainer
-import com.delifar.app.ui.theme.SuccessGreen
-import com.delifar.app.ui.theme.TerracottaContainer
-import com.delifar.app.ui.theme.TerracottaError
+import com.delifar.app.ui.theme.DeliFarSpacing
+import com.delifar.app.ui.theme.DeliFarThemeTokens
+import com.delifar.app.ui.theme.tabular
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,10 +84,12 @@ import kotlinx.coroutines.launch
 fun InvoicesScreen(
     invoices: List<InvoiceWithPages>,
     viewModel: DeliFarViewModel,
+    topBarSyncAction: @Composable () -> Unit = {},
     onAddInvoice: () -> Unit,
     onSignInvoice: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val sem = DeliFarThemeTokens.colors
     val prefs by viewModel.preferences.collectAsState()
     val syncState by viewModel.syncState.collectAsState()
     val invoiceAttachmentIssues by viewModel.invoiceAttachmentIssues.collectAsState()
@@ -130,10 +132,12 @@ fun InvoicesScreen(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = { Text(lStr(R.string.invoices_title), style = MaterialTheme.typography.titleLarge) },
                 actions = {
+                    topBarSyncAction()
                     if (canExport && filtered.isNotEmpty()) {
                         IconButton(onClick = { csvExportLauncher.launch("delifar-invoices-${BusinessRules.todayIso(zoneId)}.csv") }) {
                             Icon(Icons.Default.Download, contentDescription = lStr(R.string.export_invoices_csv))
@@ -160,21 +164,16 @@ fun InvoicesScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            OutlinedTextField(
+            DeliFarSearchField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text(lStr(R.string.search_invoices_hint)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                placeholder = lStr(R.string.search_invoices_hint),
+                modifier = Modifier.padding(horizontal = DeliFarSpacing.lg, vertical = DeliFarSpacing.xs)
             )
 
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(horizontal = DeliFarSpacing.lg, vertical = DeliFarSpacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(DeliFarSpacing.sm)
             ) {
                 item {
                     FilterChip(selected = statusFilter == "all", onClick = { statusFilter = "all" }, label = { Text(lStr(R.string.all)) })
@@ -198,16 +197,17 @@ fun InvoicesScreen(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                contentPadding = PaddingValues(start = DeliFarSpacing.lg, end = DeliFarSpacing.lg, top = DeliFarSpacing.sm, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(DeliFarSpacing.md)
             ) {
                 if (filtered.isEmpty()) {
                     item {
-                        Text(
-                            text = lStr(R.string.no_invoices_yet),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 12.dp)
+                        DeliFarEmptyState(
+                            icon = Icons.Default.Description,
+                            title = lStr(R.string.invoices_title),
+                            body = lStr(R.string.no_invoices_yet),
+                            actionLabel = if (canUpload) lStr(R.string.add_invoice) else null,
+                            onAction = if (canUpload) onAddInvoice else null
                         )
                     }
                 } else {
@@ -217,17 +217,17 @@ fun InvoicesScreen(
                         val hasAllRemote = remember(iwp) { InvoiceSyncValidator.hasAllRemoteAttachments(iwp) }
                         val localIssues = invoiceAttachmentIssues[inv.id].orEmpty()
                         val (displayStatusText, stBg, stFg) = when {
-                            isUploadingNow -> Triple(lStr(R.string.invoice_status_uploading), InfoContainer, InfoBlue)
+                            isUploadingNow -> Triple(lStr(R.string.invoice_status_uploading), sem.infoContainer, sem.onInfoContainer)
                             inv.status == InvoiceStatus.UPLOAD_FAILED || inv.syncState == SyncState.FAILED ->
-                                Triple(lStr(R.string.invoice_status_upload_failed), TerracottaContainer, TerracottaError)
+                                Triple(lStr(R.string.invoice_status_upload_failed), sem.dangerContainer, sem.onDangerContainer)
                             inv.status == InvoiceStatus.VOIDED ->
                                 Triple(lStr(R.string.invoice_status_voided), invoiceStatusColors(inv.status).first, invoiceStatusColors(inv.status).second)
                             inv.signed && inv.status == InvoiceStatus.SYNCHRONIZED && inv.syncState == SyncState.SYNCED && hasAllRemote ->
-                                Triple(lStr(R.string.invoice_status_signed_synced), SuccessContainer, SuccessGreen)
+                                Triple(lStr(R.string.invoice_status_signed_synced), sem.successContainer, sem.onSuccessContainer)
                             inv.status == InvoiceStatus.SYNCHRONIZED && inv.syncState == SyncState.SYNCED && hasAllRemote ->
-                                Triple(lStr(R.string.invoice_status_uploaded), SuccessContainer, SuccessGreen)
+                                Triple(lStr(R.string.invoice_status_uploaded), sem.successContainer, sem.onSuccessContainer)
                             inv.companyId.isNotBlank() && (inv.status == InvoiceStatus.PENDING_UPLOAD || inv.syncState == SyncState.PENDING) ->
-                                Triple(lStr(R.string.invoice_status_pending_upload), InfoContainer, InfoBlue)
+                                Triple(lStr(R.string.invoice_status_pending_upload), sem.infoContainer, sem.onInfoContainer)
                             else ->
                                 Triple(lStr(R.string.invoice_status_saved_locally), invoiceStatusColors(inv.status).first, invoiceStatusColors(inv.status).second)
                         }
@@ -237,68 +237,61 @@ fun InvoicesScreen(
                                 inv.status == InvoiceStatus.PENDING_UPLOAD ||
                                 !inv.uploadError.isNullOrBlank()
                             )
+                        val isFailed = inv.status == InvoiceStatus.UPLOAD_FAILED || inv.syncState == SyncState.FAILED
 
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { selectedInvoice = iwp },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(
-                                1.dp,
-                                if (inv.status == InvoiceStatus.UPLOAD_FAILED || inv.syncState == SyncState.FAILED) {
-                                    TerracottaError.copy(alpha = 0.5f)
-                                } else {
-                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
-                                }
-                            )
+                        DeliFarCard(
+                            tone = if (isFailed) DeliFarCardTone.DANGER else DeliFarCardTone.DEFAULT,
+                            onClick = { selectedInvoice = iwp }
                         ) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text("#${inv.invoiceNumber} (v${inv.version})", style = MaterialTheme.typography.titleMedium)
-                                    StatusTag(text = displayStatusText, bg = stBg, fg = stFg)
-                                }
-                                Text(inv.storeName, style = MaterialTheme.typography.bodyMedium)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
-                                    text = "${BusinessRules.formatTimestamp(inv.createdAt, zoneId)} • ${lStr(R.string.invoice_pages_count, iwp.pages.size)} • ${inv.createdByName}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    text = "#${inv.invoiceNumber} (v${inv.version})",
+                                    style = MaterialTheme.typography.titleMedium.tabular(),
+                                    modifier = Modifier.weight(1f)
                                 )
-                                if (inv.signed) {
-                                    val sigScopeLabel = if (inv.signedServerAt != null) {
-                                        lStr(R.string.invoice_server_verified)
-                                    } else {
-                                        lStr(R.string.invoice_local_capture)
-                                    }
-                                    Text(
-                                        text = "${lStr(R.string.invoice_signed_by, inv.recipientName)} • $sigScopeLabel",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
+                                Spacer(Modifier.width(DeliFarSpacing.sm))
+                                DeliFarStatusPill(text = displayStatusText, bg = stBg, fg = stFg)
+                            }
+                            Text(inv.storeName, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                text = "${BusinessRules.formatTimestamp(inv.createdAt, zoneId)} • ${lStr(R.string.invoice_pages_count, iwp.pages.size)} • ${inv.createdByName}",
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (inv.signed) {
+                                val sigScopeLabel = if (inv.signedServerAt != null) {
+                                    lStr(R.string.invoice_server_verified)
+                                } else {
+                                    lStr(R.string.invoice_local_capture)
                                 }
-                                val failureDetail = inv.uploadError?.takeIf { it.isNotBlank() }
-                                    ?: localIssues.firstOrNull()
-                                if (failureDetail != null && (inv.status == InvoiceStatus.UPLOAD_FAILED || inv.syncState == SyncState.FAILED || localIssues.isNotEmpty())) {
-                                    Text(
-                                        text = failureDetail,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = TerracottaError
-                                    )
-                                }
-                                if (needsRetry) {
-                                    OutlinedButton(
-                                        onClick = { viewModel.retryInvoiceUpload(inv.id) },
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-                                    ) {
-                                        Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(lStr(R.string.retry_upload))
-                                    }
+                                Text(
+                                    text = "${lStr(R.string.invoice_signed_by, inv.recipientName)} • $sigScopeLabel",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            val failureDetail = inv.uploadError?.takeIf { it.isNotBlank() }
+                                ?: localIssues.firstOrNull()
+                            if (failureDetail != null && (isFailed || localIssues.isNotEmpty())) {
+                                Text(
+                                    text = failureDetail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = sem.danger
+                                )
+                            }
+                            if (needsRetry) {
+                                OutlinedButton(
+                                    onClick = { viewModel.retryInvoiceUpload(inv.id) },
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    modifier = Modifier.defaultMinSize(minHeight = DeliFarSpacing.touchTarget)
+                                ) {
+                                    Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(lStr(R.string.retry_upload))
                                 }
                             }
                         }
@@ -346,13 +339,13 @@ fun InvoicesScreen(
                         )
                     }
                     inv.voidedReason?.let {
-                        Text(lStr(R.string.invoice_voided_reason_field, it), color = TerracottaError, style = MaterialTheme.typography.bodySmall)
+                        Text(lStr(R.string.invoice_voided_reason_field, it), color = sem.danger, style = MaterialTheme.typography.bodySmall)
                     }
                     if (!inv.uploadError.isNullOrBlank()) {
-                        Text(lStr(R.string.invoice_upload_error_field, inv.uploadError), color = TerracottaError, style = MaterialTheme.typography.bodySmall)
+                        Text(lStr(R.string.invoice_upload_error_field, inv.uploadError), color = sem.danger, style = MaterialTheme.typography.bodySmall)
                     }
                     detailIssues.forEach { issue ->
-                        Text("• $issue", color = TerracottaError, style = MaterialTheme.typography.bodySmall)
+                        Text("• $issue", color = sem.danger, style = MaterialTheme.typography.bodySmall)
                     }
 
                     // Safe retry upload (preserves signed state and history)
@@ -462,7 +455,7 @@ fun InvoicesScreen(
                                 },
                                 modifier = Modifier.defaultMinSize(minHeight = 44.dp)
                             ) {
-                                Text(lStr(R.string.void_invoice), color = TerracottaError)
+                                Text(lStr(R.string.void_invoice), color = sem.danger)
                             }
                         }
                     }
